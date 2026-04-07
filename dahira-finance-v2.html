@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f1f16">
+<title>Dahira Finance — Plateforme Complète</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0c1a12;--bg2:#111f17;--bg3:#162a1e;
+  --surface:#1c3028;--surface2:#213828;--surface3:#263f30;
+  --text:#dff0e6;--text2:#9dbfad;--text3:#5a8a6e;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --accent:#27a76b;--accent2:#34c97f;--accent-dim:rgba(39,167,107,0.15);
+  --gold:#c9922a;--gold2:#e8b84b;--gold-dim:rgba(201,146,42,0.15);
+  --danger:#e04848;--danger-dim:rgba(224,72,72,0.13);
+  --info:#2d8fd4;--info-dim:rgba(45,143,212,0.13);
+  --warn:#e8943a;--warn-dim:rgba(232,148,58,0.13);
+  --r:10px;--r2:16px;--r3:22px;
+  --shadow:0 8px 32px rgba(0,0,0,0.4);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;line-height:1.5}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px}
+input,select,textarea,button{font-family:'DM Sans',sans-serif}
+
+/* ── AUTH ─────────────────────────────────────────── */
+#auth-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--bg);position:relative;overflow:hidden}
+#auth-screen::before{content:'';position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(39,167,107,0.08) 0%,transparent 70%);top:-100px;left:-100px}
+#auth-screen::after{content:'';position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(201,146,42,0.06) 0%,transparent 70%);bottom:-80px;right:-80px}
+.auth-card{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r3);padding:2.5rem;width:440px;max-width:95vw;position:relative;z-index:1;box-shadow:var(--shadow)}
+.auth-emblem{text-align:center;margin-bottom:2rem}
+.auth-emblem .mosque{width:72px;height:72px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:32px;box-shadow:0 4px 20px rgba(39,167,107,0.3)}
+.auth-emblem h1{font-family:'Playfair Display',serif;font-size:1.9rem;font-weight:700;color:var(--text);letter-spacing:-0.02em}
+.auth-emblem p{color:var(--text3);font-size:0.83rem;margin-top:0.3rem}
+.auth-tabs{display:flex;background:var(--bg2);border-radius:var(--r);padding:3px;margin-bottom:1.5rem;gap:3px}
+.auth-tab{flex:1;padding:0.55rem;text-align:center;border-radius:8px;cursor:pointer;font-size:0.85rem;color:var(--text3);transition:all 0.2s;border:none;background:none;font-family:'DM Sans',sans-serif}
+.auth-tab.active{background:var(--surface3);color:var(--text);font-weight:500}
+.demo-box{background:var(--accent-dim);border:1px solid rgba(39,167,107,0.2);border-radius:var(--r);padding:0.85rem 1rem;margin-bottom:1.25rem;font-size:0.78rem;color:var(--text2);line-height:1.7}
+.demo-box strong{color:var(--accent2);display:block;margin-bottom:0.3rem}
+.field{margin-bottom:1rem}
+.field label{display:block;font-size:0.78rem;color:var(--text2);margin-bottom:0.4rem;font-weight:500;letter-spacing:0.01em}
+.field input,.field select,.field textarea{width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:0.72rem 1rem;color:var(--text);font-size:0.9rem;outline:none;transition:border-color 0.2s}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+.field select option{background:var(--bg2)}
+.btn-primary{width:100%;padding:0.75rem;background:var(--accent);color:#fff;border:none;border-radius:var(--r);cursor:pointer;font-size:0.95rem;font-weight:500;transition:all 0.2s;letter-spacing:0.01em}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px)}
+.err-msg{background:var(--danger-dim);border:1px solid rgba(224,72,72,0.2);color:var(--danger);padding:0.6rem 0.9rem;border-radius:var(--r);font-size:0.82rem;margin-bottom:1rem}
+
+/* ── APP LAYOUT ──────────────────────────────────── */
+#app{display:none;min-height:100vh}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:248px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:transform 0.3s}
+.sbl{padding:1.3rem 1.2rem 1rem;border-bottom:1px solid var(--border)}
+.sbl-brand{display:flex;align-items:center;gap:0.7rem}
+.sbl-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.sbl-title{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--text);line-height:1.2}
+.sbl-sub{font-size:0.68rem;color:var(--text3)}
+.nav-area{flex:1;overflow-y:auto;padding:0.75rem}
+.nav-sec{font-size:0.65rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--text3);padding:0 0.5rem;margin:0.9rem 0 0.4rem}
+.nav-item{display:flex;align-items:center;gap:0.75rem;padding:0.62rem 0.75rem;border-radius:var(--r);cursor:pointer;color:var(--text2);font-size:0.87rem;transition:all 0.15s;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:var(--surface);color:var(--text)}
+.nav-item.active{background:var(--accent-dim);color:var(--accent2);border:1px solid rgba(39,167,107,0.15)}
+.nav-icon{width:20px;text-align:center;font-size:15px;flex-shrink:0}
+.sbl-user{padding:1rem;border-top:1px solid var(--border);display:flex;align-items:center;gap:0.7rem}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff;flex-shrink:0}
+.user-details{flex:1;min-width:0}
+.user-nm{font-size:0.83rem;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:0.7rem;color:var(--text3)}
+.logout-btn{background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px;padding:4px;transition:color 0.15s}
+.logout-btn:hover{color:var(--danger)}
+
+/* ── MAIN ─────────────────────────────────────────── */
+.main{margin-left:248px;flex:1;min-height:100vh;display:flex;flex-direction:column;transition:margin 0.3s}
+.topbar{position:sticky;top:0;background:rgba(12,26,18,0.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:1rem 1.75rem;display:flex;align-items:center;justify-content:space-between;z-index:50}
+.page-heading{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--text)}
+.topbar-right{display:flex;align-items:center;gap:0.65rem}
+.icon-btn{width:36px;height:36px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;position:relative;transition:border-color 0.2s}
+.icon-btn:hover{border-color:var(--border2)}
+.notif-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--danger);border-radius:50%;border:2px solid var(--bg2);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+.role-badge{padding:3px 10px;border-radius:999px;font-size:0.72rem;font-weight:600}
+.rb-admin{background:var(--accent-dim);color:var(--accent2)}
+.rb-tresorier{background:var(--gold-dim);color:var(--gold2)}
+.rb-membre{background:rgba(136,135,128,0.15);color:var(--text2)}
+.hamburger{display:none;padding:0.45rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;font-size:17px}
+.content{padding:1.75rem;flex:1}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:99}
+
+/* ── COMPONENTS ──────────────────────────────────── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:1.25rem}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.card-ttl{font-size:0.9rem;font-weight:600;color:var(--text)}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:1.25rem;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.sc-green::after{background:var(--accent)}
+.sc-red::after{background:var(--danger)}
+.sc-amber::after{background:var(--gold)}
+.sc-blue::after{background:var(--info)}
+.sc-label{font-size:0.75rem;color:var(--text2);font-weight:500;letter-spacing:0.01em;margin-bottom:0.55rem}
+.sc-value{font-family:'Playfair Display',serif;font-size:1.75rem;font-weight:700;color:var(--text);line-height:1;letter-spacing:-0.02em}
+.sc-sub{font-size:0.73rem;color:var(--text3);margin-top:0.4rem}
+
+/* GRIDS */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{padding:0.65rem 1rem;text-align:left;font-size:0.72rem;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.07em;background:var(--bg2);white-space:nowrap}
+td{padding:0.78rem 1rem;font-size:0.85rem;color:var(--text2);border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,0.015)}
+.td-name{font-weight:500;color:var(--text)}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:0.7rem;font-weight:600}
+.b-green{background:rgba(39,167,107,0.18);color:var(--accent2)}
+.b-red{background:var(--danger-dim);color:var(--danger)}
+.b-amber{background:var(--gold-dim);color:var(--gold2)}
+.b-gray{background:rgba(90,138,110,0.15);color:var(--text2)}
+.b-blue{background:var(--info-dim);color:#7fc4f0}
+.pay-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:0.72rem;font-weight:500}
+.pb-cash{background:rgba(99,153,34,0.15);color:#c0dd97}
+.pb-wave{background:var(--info-dim);color:#85b7eb}
+.pb-orange{background:var(--gold-dim);color:var(--gold2)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:0.4rem;padding:0.55rem 1.1rem;border-radius:var(--r);border:none;cursor:pointer;font-size:0.85rem;font-weight:500;transition:all 0.18s;font-family:'DM Sans',sans-serif}
+.btn-accent{background:var(--accent);color:#fff}.btn-accent:hover{background:var(--accent2)}
+.btn-sec{background:var(--surface2);color:var(--text);border:1px solid var(--border)}.btn-sec:hover{border-color:var(--border2)}
+.btn-danger{background:var(--danger-dim);color:var(--danger);border:1px solid rgba(224,72,72,0.2)}.btn-danger:hover{background:rgba(224,72,72,0.2)}
+.btn-sm{padding:0.38rem 0.8rem;font-size:0.78rem}
+.btn-warn{background:var(--warn-dim);color:var(--warn);border:1px solid rgba(232,148,58,0.2)}
+
+/* SEARCH */
+.search-row{display:flex;gap:0.75rem;margin-bottom:1.25rem;flex-wrap:wrap}
+.search-inp{flex:1;min-width:200px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:0.62rem 1rem;color:var(--text);font-size:0.87rem;outline:none;transition:border-color 0.2s}
+.search-inp:focus{border-color:var(--accent)}
+.search-inp::placeholder{color:var(--text3)}
+.filter-sel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:0.62rem 0.9rem;color:var(--text2);font-size:0.83rem;outline:none;cursor:pointer}
+.filter-sel option{background:var(--bg2)}
+
+/* TABS */
+.tabs{display:flex;gap:2px;background:var(--bg2);border-radius:var(--r);padding:3px;width:fit-content;margin-bottom:1.25rem}
+.tab-btn{padding:0.45rem 1rem;border-radius:8px;cursor:pointer;font-size:0.83rem;color:var(--text2);border:none;background:none;font-family:'DM Sans',sans-serif;transition:all 0.15s}
+.tab-btn.active{background:var(--surface2);color:var(--text);font-weight:500}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:1000;display:none;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r3);padding:2rem;width:540px;max-width:95vw;max-height:90vh;overflow-y:auto}
+.modal h3{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;margin-bottom:1.5rem;color:var(--text)}
+.modal-footer{display:flex;gap:0.75rem;justify-content:flex-end;margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border)}
+
+/* NOTIFICATIONS PANEL */
+.notif-panel{position:fixed;top:0;right:0;bottom:0;width:320px;background:var(--bg2);border-left:1px solid var(--border);z-index:200;transform:translateX(100%);transition:transform 0.3s;display:flex;flex-direction:column}
+.notif-panel.open{transform:translateX(0)}
+.np-hdr{padding:1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.np-list{flex:1;overflow-y:auto;padding:0.75rem}
+.notif-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:0.9rem;margin-bottom:0.5rem;cursor:pointer;transition:all 0.15s}
+.notif-item:hover{border-color:var(--border2)}
+.notif-item.unread{border-left:2px solid var(--accent2);background:rgba(39,167,107,0.06)}
+.ni-ttl{font-size:0.83rem;font-weight:500;color:var(--text);margin-bottom:0.2rem}
+.ni-body{font-size:0.76rem;color:var(--text2);line-height:1.45}
+.ni-time{font-size:0.69rem;color:var(--text3);margin-top:0.35rem}
+
+/* TOAST */
+.toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:flex;flex-direction:column;gap:0.5rem}
+.toast{background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r2);padding:0.85rem 1.1rem;font-size:0.85rem;color:var(--text);box-shadow:var(--shadow);display:flex;align-items:center;gap:0.6rem;max-width:320px;animation:toastIn 0.3s ease}
+@keyframes toastIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.toast.success{border-left:3px solid var(--accent)}
+.toast.error{border-left:3px solid var(--danger)}
+.toast.warn{border-left:3px solid var(--gold)}
+.toast.info{border-left:3px solid var(--info)}
+
+/* REALTIME */
+.rt-badge{display:inline-flex;align-items:center;gap:5px;font-size:0.7rem;color:var(--accent2);font-weight:600;letter-spacing:0.04em}
+.rt-dot{width:6px;height:6px;background:var(--accent2);border-radius:50%;animation:pulse 1.5s infinite}
+.quick-actions{display:flex;gap:0.75rem;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap}
+.qbtn{display:inline-flex;align-items:center;gap:0.5rem;padding:0.6rem 1.1rem;border-radius:var(--r);border:none;cursor:pointer;font-size:0.85rem;font-weight:500;font-family:'DM Sans',sans-serif;transition:all 0.2s}
+.qbtn-wave{background:var(--info-dim);color:#85b7eb;border:1px solid rgba(45,143,212,0.2)}.qbtn-wave:hover{background:rgba(45,143,212,0.2)}
+.qbtn-orange{background:var(--gold-dim);color:var(--gold2);border:1px solid rgba(201,146,42,0.2)}.qbtn-orange:hover{background:rgba(201,146,42,0.25)}
+
+/* TX ROW */
+.tx-row{display:flex;align-items:center;justify-content:space-between;padding:0.7rem 0;border-bottom:1px solid var(--border)}
+.tx-row:last-child{border-bottom:none}
+.tx-desc{font-size:0.85rem;color:var(--text);font-weight:500}
+.tx-meta{font-size:0.73rem;color:var(--text3);margin-top:2px}
+.tx-amount{font-weight:600;font-size:0.9rem;white-space:nowrap}
+.tx-amount.entree{color:var(--accent2)}
+.tx-amount.sortie{color:var(--danger)}
+
+/* ALERT BOXES */
+.alert-box{padding:0.85rem 1rem;border-radius:var(--r);margin-bottom:0.75rem;display:flex;align-items:flex-start;gap:0.6rem;font-size:0.84rem;line-height:1.5}
+.ab-warn{background:var(--warn-dim);border:1px solid rgba(232,148,58,0.2);color:var(--warn)}
+.ab-danger{background:var(--danger-dim);border:1px solid rgba(224,72,72,0.2);color:var(--danger)}
+.ab-success{background:var(--accent-dim);border:1px solid rgba(39,167,107,0.2);color:var(--accent2)}
+.alert-member{display:flex;align-items:center;gap:0.6rem;padding:0.5rem 0;border-bottom:1px solid var(--border);font-size:0.83rem}
+.alert-member:last-child{border-bottom:none}
+.avatar-sm{width:28px;height:28px;border-radius:50%;background:var(--danger-dim);border:1px solid rgba(224,72,72,0.2);display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:600;color:var(--danger);flex-shrink:0}
+.chart-wrap{position:relative;height:230px}
+
+/* PROGRESS */
+.progress-track{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:0.4rem}
+.progress-fill{height:100%;border-radius:3px;transition:width 0.6s ease}
+
+/* MOBILE MONEY MODAL */
+.mm-step{text-align:center;padding:1rem 0}
+.mm-icon{font-size:3rem;margin-bottom:0.75rem}
+.mm-title{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:600;color:var(--text);margin-bottom:0.25rem}
+.mm-sub{font-size:0.83rem;color:var(--text3)}
+.mm-processing{display:flex;flex-direction:column;align-items:center;gap:0.75rem;padding:2rem 0}
+.spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.mm-success{color:var(--accent2);text-align:center;padding:1rem 0}
+.mm-ref{font-family:monospace;font-size:0.78rem;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);padding:0.6rem 1rem;margin-top:0.75rem;color:var(--text2)}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--text3);font-size:0.9rem}
+
+/* PAGES */
+.page{display:none}.page.active{display:block}
+
+/* LOG */
+.log-item{display:flex;gap:0.75rem;padding:0.78rem 0;border-bottom:1px solid var(--border)}
+.log-item:last-child{border-bottom:none}
+.log-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:6px}
+.log-action{font-size:0.84rem;color:var(--text);font-weight:500}
+.log-detail{font-size:0.77rem;color:var(--text2);margin-top:1px}
+.log-meta{font-size:0.71rem;color:var(--text3);margin-top:2px}
+
+/* RESPONSIVE */
+@media(max-width:920px){
+  .sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}
+  .sidebar-overlay.open{display:block}
+  .main{margin-left:0}.hamburger{display:flex}
+  .g4{grid-template-columns:repeat(2,1fr)}.g2{grid-template-columns:1fr}.g3{grid-template-columns:1fr}
+}
+@media(max-width:560px){.g4{grid-template-columns:1fr}.content{padding:1rem}.topbar{padding:0.85rem 1rem}}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ AUTH ═══════════════════ -->
+<div id="auth-screen">
+<div class="auth-card">
+  <div class="auth-emblem">
+    <div class="mosque">🕌</div>
+    <h1>Dahira Finance</h1>
+    <p>Système de gestion financière associative</p>
+  </div>
+  <div class="auth-tabs">
+    <button class="auth-tab active" onclick="authTab('login')">Connexion</button>
+    <button class="auth-tab" onclick="authTab('register')">Inscription</button>
+  </div>
+  <div id="auth-err" style="display:none" class="err-msg"></div>
+
+  <div id="login-form">
+    <div class="demo-box">
+      <strong>Comptes de démonstration</strong>
+      admin@dahira.sn / admin123 → Administrateur<br>
+      tresorier@dahira.sn / treso123 → Trésorier<br>
+      membre@dahira.sn / membre123 → Membre
+    </div>
+    <div class="field"><label>Adresse email</label><input type="email" id="l-email" value="admin@dahira.sn"></div>
+    <div class="field"><label>Mot de passe</label><input type="password" id="l-pwd" value="admin123"></div>
+    <button class="btn-primary" onclick="login()" style="margin-top:0.5rem">Se connecter →</button>
+  </div>
+
+  <div id="register-form" style="display:none">
+    <div class="g2">
+      <div class="field"><label>Prénom</label><input type="text" id="r-prenom" placeholder="Moussa"></div>
+      <div class="field"><label>Nom</label><input type="text" id="r-nom" placeholder="Diallo"></div>
+    </div>
+    <div class="field"><label>Email</label><input type="email" id="r-email" placeholder="vous@email.com"></div>
+    <div class="field"><label>Téléphone</label><input type="tel" id="r-tel" placeholder="+221 77 000 00 00"></div>
+    <div class="field"><label>Mot de passe</label><input type="password" id="r-pwd" placeholder="Min. 6 caractères"></div>
+    <div class="field"><label>Rôle</label>
+      <select id="r-role"><option value="membre">Membre</option><option value="tresorier">Trésorier</option><option value="admin">Administrateur</option></select>
+    </div>
+    <button class="btn-primary" onclick="register()" style="margin-top:0.5rem">Créer mon compte →</button>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════ APP ═══════════════════ -->
+<div id="app">
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sbl">
+      <div class="sbl-brand">
+        <div class="sbl-icon">🕌</div>
+        <div><div class="sbl-title">Dahira Finance</div><div class="sbl-sub">Gestion associative</div></div>
+      </div>
+    </div>
+    <nav class="nav-area">
+      <div class="nav-sec">Principal</div>
+      <button class="nav-item active" onclick="goPage('dashboard')"><span class="nav-icon">📊</span>Tableau de bord</button>
+      <button class="nav-item" onclick="goPage('membres')"><span class="nav-icon">👥</span>Membres</button>
+      <button class="nav-item" onclick="goPage('finances')"><span class="nav-icon">💰</span>Finances</button>
+      <button class="nav-item" onclick="goPage('cotisations')"><span class="nav-icon">📋</span>Cotisations</button>
+      <div class="nav-sec">Analyses</div>
+      <button class="nav-item" onclick="goPage('rapports')"><span class="nav-icon">📈</span>Rapports</button>
+      <button class="nav-item" onclick="goPage('activite')"><span class="nav-icon">🗂️</span>Journal d'activité</button>
+      <div class="nav-sec" id="admin-nav-sec" style="display:none">Administration</div>
+      <button class="nav-item" id="nav-admin" onclick="goPage('admin')" style="display:none"><span class="nav-icon">⚙️</span>Utilisateurs</button>
+    </nav>
+    <div class="sbl-user">
+      <div class="avatar" id="sbl-avatar">A</div>
+      <div class="user-details">
+        <div class="user-nm" id="sbl-name">—</div>
+        <div class="user-role" id="sbl-role">—</div>
+      </div>
+      <button class="logout-btn" onclick="logout()" title="Déconnexion">🚪</button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <!-- NOTIF PANEL -->
+  <div class="notif-panel" id="notif-panel">
+    <div class="np-hdr">
+      <span style="font-weight:600;font-size:0.9rem">Notifications</span>
+      <div style="display:flex;gap:0.5rem">
+        <button class="btn btn-sm btn-sec" onclick="markAllRead()">Tout lire</button>
+        <button onclick="toggleNotif()" style="background:none;border:none;cursor:pointer;font-size:17px;color:var(--text2)">✕</button>
+      </div>
+    </div>
+    <div class="np-list" id="notif-list"></div>
+  </div>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <button class="hamburger" onclick="openSidebar()">☰</button>
+        <div class="page-heading" id="page-heading">Tableau de bord</div>
+      </div>
+      <div class="topbar-right">
+        <div class="icon-btn" onclick="toggleNotif()" id="notif-btn">
+          🔔<span class="notif-dot" id="notif-badge" style="display:none"></span>
+        </div>
+        <div class="role-badge" id="role-badge"></div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ─── DASHBOARD ─── -->
+      <div class="page active" id="page-dashboard">
+        <div class="g4" style="margin-bottom:1.25rem" id="dash-stats"></div>
+        <div class="quick-actions" id="dash-quick-actions">
+          <button class="qbtn qbtn-wave" onclick="openMobileMoney('wave')">🌊 Simuler paiement Wave</button>
+          <button class="qbtn qbtn-orange" onclick="openMobileMoney('orange_money')">🟠 Simuler Orange Money</button>
+          <span class="rt-badge" style="margin-left:auto"><span class="rt-dot"></span>Temps réel actif</span>
+        </div>
+        <div class="g2" style="margin-bottom:1.25rem">
+          <div class="card">
+            <div class="card-hdr">
+              <span class="card-ttl">Évolution mensuelle</span>
+              <select class="filter-sel" id="chart-yr" onchange="refreshBarChart()" style="font-size:0.77rem;padding:0.3rem 0.65rem">
+                <option>2025</option><option>2024</option>
+              </select>
+            </div>
+            <div class="chart-wrap"><canvas id="bar-chart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span class="card-ttl">Répartition paiements</span></div>
+            <div class="chart-wrap"><canvas id="pie-chart"></canvas></div>
+          </div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <div class="card-hdr">
+              <span class="card-ttl">Dernières transactions <span class="rt-badge" style="margin-left:0.5rem"><span class="rt-dot"></span>EN DIRECT</span></span>
+            </div>
+            <div id="recent-tx"></div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span class="card-ttl">Alertes &amp; Rappels</span></div>
+            <div id="dash-alerts"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── MEMBRES ─── -->
+      <div class="page" id="page-membres">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem">
+          <div class="rt-badge"><span class="rt-dot"></span><span id="nb-membres">— membres</span></div>
+          <button class="btn btn-accent" id="btn-add-membre" onclick="openMemberModal()">+ Ajouter un membre</button>
+        </div>
+        <div class="search-row">
+          <input class="search-inp" placeholder="🔍  Rechercher nom, téléphone…" id="membre-q" oninput="filterMembres()">
+          <select class="filter-sel" id="membre-statut" onchange="filterMembres()">
+            <option value="">Tous les statuts</option>
+            <option value="1">À jour</option>
+            <option value="0">Non à jour</option>
+          </select>
+        </div>
+        <div class="card" style="padding:0">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Membre</th><th>Téléphone</th><th>Adresse</th><th>Statut cotisation</th><th>Inscrit le</th><th>Actions</th></tr></thead>
+              <tbody id="membres-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── FINANCES ─── -->
+      <div class="page" id="page-finances">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem">
+          <div class="tabs">
+            <button class="tab-btn active" onclick="tabFinance('all',this)">Tout</button>
+            <button class="tab-btn" onclick="tabFinance('entree',this)">Entrées</button>
+            <button class="tab-btn" onclick="tabFinance('sortie',this)">Sorties</button>
+          </div>
+          <button class="btn btn-accent" id="btn-add-tx" onclick="openTxModal()">+ Nouvelle transaction</button>
+        </div>
+        <div class="search-row">
+          <input class="search-inp" placeholder="🔍  Rechercher…" id="finance-q" oninput="filterTx()">
+          <select class="filter-sel" id="f-methode" onchange="filterTx()">
+            <option value="">Toutes les méthodes</option>
+            <option value="especes">Espèces</option>
+            <option value="wave">Wave</option>
+            <option value="orange_money">Orange Money</option>
+          </select>
+          <select class="filter-sel" id="f-statut-tx" onchange="filterTx()">
+            <option value="">Tous les statuts</option>
+            <option value="valide">Validé</option>
+            <option value="en_attente">En attente</option>
+          </select>
+        </div>
+        <div class="card" style="padding:0">
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Description</th><th>Catégorie</th><th>Type</th><th>Montant</th><th>Méthode</th><th>Réf.</th><th>Statut</th><th>Membre</th><th>Actions</th></tr></thead>
+              <tbody id="finances-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── COTISATIONS ─── -->
+      <div class="page" id="page-cotisations">
+        <div class="g3" style="margin-bottom:1.25rem">
+          <div class="stat-card sc-green"><div class="sc-label">Membres à jour</div><div class="sc-value" id="c-a-jour">—</div></div>
+          <div class="stat-card sc-red"><div class="sc-label">Non à jour</div><div class="sc-value" id="c-non-a-jour">—</div></div>
+          <div class="stat-card sc-amber"><div class="sc-label">Total cotisations</div><div class="sc-value" id="c-total">—</div></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr">
+            <span class="card-ttl">Suivi par membre</span>
+            <button class="btn btn-sm btn-warn" onclick="sendRappels()">📨 Envoyer rappels</button>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Membre</th><th>Nb paiements</th><th>Total cotisé</th><th>Dernier paiement</th><th>Statut</th></tr></thead>
+              <tbody id="cot-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── RAPPORTS ─── -->
+      <div class="page" id="page-rapports">
+        <div class="g2" style="margin-bottom:1.25rem">
+          <div class="card">
+            <div class="card-hdr"><span class="card-ttl">Génération de rapport</span></div>
+            <div class="field"><label>Type</label>
+              <select id="rpt-type" class="filter-sel" style="width:100%">
+                <option value="mensuel">Rapport mensuel</option>
+                <option value="annuel">Rapport annuel</option>
+                <option value="membres">Rapport membres</option>
+                <option value="cotisations">Rapport cotisations</option>
+              </select>
+            </div>
+            <div class="field"><label>Période</label>
+              <select id="rpt-periode" class="filter-sel" style="width:100%">
+                <option value="Janvier 2025">Janvier 2025</option>
+                <option value="Février 2025">Février 2025</option>
+                <option value="Mars 2025">Mars 2025</option>
+                <option value="Avril 2025">Avril 2025</option>
+                <option value="Mai 2025" selected>Mai 2025</option>
+                <option value="Année 2025">Année 2025</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:.75rem;margin-top:1rem">
+              <button class="btn btn-accent" onclick="exportPDF()">📄 Export PDF</button>
+              <button class="btn btn-sec" onclick="exportCSV()">📊 Export CSV</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span class="card-ttl">Stats par méthode de paiement</span></div>
+            <div id="stats-methode"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><span class="card-ttl">Évolution annuelle</span></div>
+          <div class="chart-wrap" style="height:260px"><canvas id="annual-chart"></canvas></div>
+        </div>
+      </div>
+
+      <!-- ─── ACTIVITE ─── -->
+      <div class="page" id="page-activite">
+        <div class="card">
+          <div class="card-hdr">
+            <span class="card-ttl">Journal d'activité</span>
+            <span style="font-size:0.77rem;color:var(--text3)" id="log-count"></span>
+          </div>
+          <div id="log-list"></div>
+        </div>
+      </div>
+
+      <!-- ─── ADMIN ─── -->
+      <div class="page" id="page-admin">
+        <div class="card">
+          <div class="card-hdr"><span class="card-ttl">Gestion des utilisateurs</span></div>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Nom</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Actions</th></tr></thead>
+              <tbody id="admin-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+</div><!-- /layout -->
+</div><!-- /app -->
+
+<!-- ─── MEMBER MODAL ─── -->
+<div class="modal-overlay" id="modal-membre">
+<div class="modal">
+  <h3 id="modal-membre-title">Ajouter un membre</h3>
+  <input type="hidden" id="m-id">
+  <div class="g2">
+    <div class="field"><label>Prénom</label><input type="text" id="m-prenom" placeholder="Amadou"></div>
+    <div class="field"><label>Nom</label><input type="text" id="m-nom" placeholder="Diallo"></div>
+  </div>
+  <div class="field"><label>Téléphone</label><input type="tel" id="m-tel" placeholder="+221 77 000 00 00"></div>
+  <div class="field"><label>Adresse</label><input type="text" id="m-adr" placeholder="Dakar, Sénégal"></div>
+  <div class="modal-footer">
+    <button class="btn btn-sec" onclick="closeModal('modal-membre')">Annuler</button>
+    <button class="btn btn-accent" onclick="saveMembre()">Enregistrer</button>
+  </div>
+</div>
+</div>
+
+<!-- ─── TRANSACTION MODAL ─── -->
+<div class="modal-overlay" id="modal-tx">
+<div class="modal">
+  <h3 id="modal-tx-title">Nouvelle transaction</h3>
+  <input type="hidden" id="tx-id">
+  <div class="g2">
+    <div class="field"><label>Type</label>
+      <select id="tx-type" onchange="updateCategories()">
+        <option value="entree">Entrée</option>
+        <option value="sortie">Sortie</option>
+      </select>
+    </div>
+    <div class="field"><label>Catégorie</label>
+      <select id="tx-cat">
+        <option value="cotisation">Cotisation</option>
+        <option value="don">Don</option>
+        <option value="autre_revenu">Autre revenu</option>
+        <option value="depense">Dépense</option>
+        <option value="autre">Autre</option>
+      </select>
+    </div>
+  </div>
+  <div class="field"><label>Montant (FCFA)</label><input type="number" id="tx-montant" placeholder="5000" min="1"></div>
+  <div class="field"><label>Description</label><input type="text" id="tx-desc" placeholder="Description de la transaction"></div>
+  <div class="g2">
+    <div class="field"><label>Date</label><input type="date" id="tx-date"></div>
+    <div class="field"><label>Méthode de paiement</label>
+      <select id="tx-methode">
+        <option value="especes">💵 Espèces</option>
+        <option value="wave">🌊 Wave</option>
+        <option value="orange_money">🟠 Orange Money</option>
+      </select>
+    </div>
+  </div>
+  <div class="field"><label>Référence transaction (optionnel)</label><input type="text" id="tx-ref" placeholder="WAV-2025-001"></div>
+  <div class="g2">
+    <div class="field"><label>Statut</label>
+      <select id="tx-statut">
+        <option value="valide">Validé</option>
+        <option value="en_attente">En attente</option>
+      </select>
+    </div>
+    <div class="field"><label>Membre associé (optionnel)</label>
+      <select id="tx-membre"><option value="">— Aucun —</option></select>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn btn-sec" onclick="closeModal('modal-tx')">Annuler</button>
+    <button class="btn btn-accent" onclick="saveTx()">Enregistrer</button>
+  </div>
+</div>
+</div>
+
+<!-- ─── MOBILE MONEY MODAL ─── -->
+<div class="modal-overlay" id="modal-mm">
+<div class="modal" style="max-width:440px">
+  <div id="mm-step1">
+    <div class="mm-step">
+      <div class="mm-icon" id="mm-icon">🌊</div>
+      <div class="mm-title" id="mm-title">Paiement Wave</div>
+      <div class="mm-sub" id="mm-sub">Simuler un paiement mobile money entrant</div>
+    </div>
+    <div class="field"><label>Montant (FCFA)</label><input type="number" id="mm-montant" placeholder="5000" min="100"></div>
+    <div class="field"><label>Numéro de téléphone</label><input type="tel" id="mm-tel" placeholder="+221 77 234 56 78"></div>
+    <div class="field"><label>Membre associé (optionnel)</label><select id="mm-membre"><option value="">— Aucun —</option></select></div>
+    <div class="field"><label>Description</label><input type="text" id="mm-desc" placeholder="Cotisation mensuelle"></div>
+    <div class="modal-footer">
+      <button class="btn btn-sec" onclick="closeModal('modal-mm')">Annuler</button>
+      <button class="btn btn-accent" onclick="processMM()">Envoyer le paiement</button>
+    </div>
+  </div>
+  <div id="mm-step2" style="display:none">
+    <div class="mm-processing">
+      <div class="spinner"></div>
+      <div style="color:var(--text2);font-size:0.9rem" id="mm-status-text">Connexion à l'opérateur…</div>
+    </div>
+  </div>
+  <div id="mm-step3" style="display:none">
+    <div class="mm-success">
+      <div style="font-size:3rem;margin-bottom:.75rem">✅</div>
+      <div class="mm-title">Paiement confirmé !</div>
+      <div style="font-size:0.83rem;color:var(--text2);margin-top:.5rem">La transaction a été enregistrée et le tableau de bord mis à jour.</div>
+      <div class="mm-ref" id="mm-ref-display"></div>
+      <div class="modal-footer" style="justify-content:center;border:none;margin-top:1.25rem">
+        <button class="btn btn-accent" onclick="closeModal('modal-mm');resetMM()">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-container" id="toasts"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// DATA LAYER — État local (simule Supabase en démo)
+// ═══════════════════════════════════════════════════
+
+// En production, remplacer par les appels Supabase via supabase.js
+
+const ROLE_LABELS = {admin:'Administrateur',tresorier:'Trésorier',membre:'Membre'}
+const PAY_LABELS = {especes:'💵 Espèces',wave:'🌊 Wave',orange_money:'🟠 Orange Money'}
+const CAT_LABELS = {cotisation:'Cotisation',don:'Don',autre_revenu:'Autre revenu',depense:'Dépense',autre:'Autre'}
+const LOG_COLORS = {connexion:'var(--accent)',ajout:'var(--info)',modif:'var(--gold2)',suppression:'var(--danger)',rapport:'var(--text3)',paiement:'var(--warn)'}
+
+let USERS = [
+  {id:'u1',nom:'Abdou Diallo',email:'admin@dahira.sn',pwd:'admin123',role:'admin',actif:true},
+  {id:'u2',nom:'Ibrahima Sarr',email:'tresorier@dahira.sn',pwd:'treso123',role:'tresorier',actif:true},
+  {id:'u3',nom:'Fatou Ndiaye',email:'membre@dahira.sn',pwd:'membre123',role:'membre',actif:true},
+]
+
+let membres = [
+  {id:'m1',prenom:'Moussa',nom:'Diallo',telephone:'+221 77 234 56 78',adresse:'Dakar, Plateau',statut_cotisation:true,created_at:'2024-01-15T10:00:00Z'},
+  {id:'m2',prenom:'Aïssatou',nom:'Ba',telephone:'+221 76 345 67 89',adresse:'Pikine, Dakar',statut_cotisation:false,created_at:'2024-02-20T10:00:00Z'},
+  {id:'m3',prenom:'Cheikh',nom:'Fall',telephone:'+221 70 456 78 90',adresse:'Thiès',statut_cotisation:true,created_at:'2024-01-10T10:00:00Z'},
+  {id:'m4',prenom:'Mariama',nom:'Sow',telephone:'+221 77 567 89 01',adresse:'Rufisque',statut_cotisation:true,created_at:'2024-03-05T10:00:00Z'},
+  {id:'m5',prenom:'Ousmane',nom:'Ndiaye',telephone:'+221 76 678 90 12',adresse:'Dakar, Médina',statut_cotisation:false,created_at:'2024-02-28T10:00:00Z'},
+  {id:'m6',prenom:'Rokhaya',nom:'Mbaye',telephone:'+221 70 789 01 23',adresse:'Guédiawaye',statut_cotisation:true,created_at:'2024-04-01T10:00:00Z'},
+  {id:'m7',prenom:'Ibrahima',nom:'Diouf',telephone:'+221 77 890 12 34',adresse:'Kaolack',statut_cotisation:false,created_at:'2024-03-15T10:00:00Z'},
+  {id:'m8',prenom:'Aminata',nom:'Cissé',telephone:'+221 76 901 23 45',adresse:'Saint-Louis',statut_cotisation:true,created_at:'2024-04-10T10:00:00Z'},
+]
+
+let cotisations = [
+  {id:'c1',member_id:'m1',montant:5000,mois:5,annee:2025,date:'2025-05-01'},
+  {id:'c2',member_id:'m3',montant:5000,mois:5,annee:2025,date:'2025-05-02'},
+  {id:'c3',member_id:'m4',montant:5000,mois:5,annee:2025,date:'2025-04-28'},
+  {id:'c4',member_id:'m6',montant:5000,mois:5,annee:2025,date:'2025-05-05'},
+  {id:'c5',member_id:'m8',montant:5000,mois:5,annee:2025,date:'2025-05-12'},
+  {id:'c6',member_id:'m1',montant:5000,mois:4,annee:2025,date:'2025-04-03'},
+  {id:'c7',member_id:'m3',montant:5000,mois:4,annee:2025,date:'2025-04-04'},
+  {id:'c8',member_id:'m6',montant:5000,mois:4,annee:2025,date:'2025-04-10'},
+]
+
+let transactions = [
+  {id:'t1',type:'entree',categorie:'cotisation',montant:5000,description:'Cotisation mai – Moussa Diallo',date:'2025-05-01',payment_method:'wave',reference_transaction:'WAV-2025-001',statut:'valide',member_id:'m1',created_at:'2025-05-01T09:00:00Z'},
+  {id:'t2',type:'entree',categorie:'cotisation',montant:5000,description:'Cotisation mai – Cheikh Fall',date:'2025-05-02',payment_method:'especes',reference_transaction:'',statut:'valide',member_id:'m3',created_at:'2025-05-02T10:00:00Z'},
+  {id:'t3',type:'entree',categorie:'don',montant:75000,description:'Don exceptionnel – Serigne Touba',date:'2025-05-03',payment_method:'orange_money',reference_transaction:'OM-2025-047',statut:'valide',member_id:null,created_at:'2025-05-03T11:00:00Z'},
+  {id:'t4',type:'sortie',categorie:'depense',montant:18000,description:'Achat fournitures de bureau',date:'2025-05-04',payment_method:'especes',reference_transaction:'',statut:'valide',member_id:null,created_at:'2025-05-04T12:00:00Z'},
+  {id:'t5',type:'entree',categorie:'cotisation',montant:5000,description:'Cotisation mai – Mariama Sow',date:'2025-05-05',payment_method:'wave',reference_transaction:'WAV-2025-002',statut:'valide',member_id:'m4',created_at:'2025-05-05T08:00:00Z'},
+  {id:'t6',type:'sortie',categorie:'depense',montant:30000,description:'Location salle de réunion',date:'2025-05-08',payment_method:'especes',reference_transaction:'',statut:'valide',member_id:null,created_at:'2025-05-08T14:00:00Z'},
+  {id:'t7',type:'entree',categorie:'cotisation',montant:5000,description:'Cotisation mai – Rokhaya Mbaye',date:'2025-05-10',payment_method:'orange_money',reference_transaction:'OM-2025-048',statut:'valide',member_id:'m6',created_at:'2025-05-10T09:30:00Z'},
+  {id:'t8',type:'entree',categorie:'autre_revenu',montant:35000,description:'Vente calendriers dahira',date:'2025-05-12',payment_method:'especes',reference_transaction:'',statut:'valide',member_id:null,created_at:'2025-05-12T10:00:00Z'},
+  {id:'t9',type:'entree',categorie:'cotisation',montant:5000,description:'Cotisation mai – Aminata Cissé',date:'2025-05-13',payment_method:'wave',reference_transaction:'WAV-2025-003',statut:'en_attente',member_id:'m8',created_at:'2025-05-13T15:00:00Z'},
+  {id:'t10',type:'sortie',categorie:'depense',montant:12000,description:'Impression flyers événement',date:'2025-05-14',payment_method:'wave',reference_transaction:'WAV-2025-004',statut:'valide',member_id:null,created_at:'2025-05-14T11:00:00Z'},
+]
+
+let logs = [
+  {id:'l1',user_nom:'Abdou Diallo',action:'Connexion',detail:'Connexion au système',date:new Date(Date.now()-600000).toISOString(),color:LOG_COLORS.connexion},
+  {id:'l2',user_nom:'Ibrahima Sarr',action:'Transaction ajoutée',detail:'Cotisation Moussa Diallo — 5 000 FCFA (Wave)',date:new Date(Date.now()-3600000).toISOString(),color:LOG_COLORS.ajout},
+  {id:'l3',user_nom:'Abdou Diallo',action:'Membre modifié',detail:'Mise à jour d\'Aïssatou Ba',date:new Date(Date.now()-7200000).toISOString(),color:LOG_COLORS.modif},
+  {id:'l4',user_nom:'Ibrahima Sarr',action:'Don enregistré',detail:'75 000 FCFA via Orange Money',date:new Date(Date.now()-86400000).toISOString(),color:LOG_COLORS.paiement},
+]
+
+let notifs = [
+  {id:'n1',titre:'3 membres non à jour',corps:'Aïssatou Ba, Ousmane Ndiaye et Ibrahima Diouf n\'ont pas payé leur cotisation.',time:'Il y a 2h',lu:false},
+  {id:'n2',titre:'Transaction en attente',corps:'Cotisation d\'Aminata Cissé (5 000 FCFA) en attente de validation.',time:'Il y a 3h',lu:false},
+  {id:'n3',titre:'Don reçu — 75 000 FCFA',corps:'Don exceptionnel enregistré via Orange Money (OM-2025-047).',time:'Il y a 1 jour',lu:true},
+]
+
+let currentUser = null
+let txTypeFilter = 'all'
+let mmMethode = 'wave'
+let barChart = null, pieChart = null, annualChart = null
+
+// ═══════════════════════════════════════════════════
+// REALTIME SIMULATION
+// ═══════════════════════════════════════════════════
+
+// Simule les événements temps réel (Supabase Realtime en production)
+function simulateRealtimeEvent(tx) {
+  const label = tx.type === 'entree' ? '✅ Nouvelle entrée' : '📤 Sortie enregistrée'
+  const method = PAY_LABELS[tx.payment_method]
+  toast(`${label} : ${fmt(tx.montant)} (${method})`, tx.type === 'entree' ? 'success' : 'warn')
+  
+  // Ajouter notification
+  notifs.unshift({
+    id:'n'+Date.now(), titre:`Nouvelle transaction — ${CAT_LABELS[tx.categorie]}`,
+    corps:`${tx.description} · ${fmt(tx.montant)} via ${method}`,
+    time:'À l\'instant', lu:false
+  })
+  renderNotifs()
+  updateBadge()
+  
+  // Re-render dashboard si actif
+  if(document.getElementById('page-dashboard').classList.contains('active')) {
+    renderDashboard()
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════════
+function authTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', i===(tab==='login'?0:1)))
+  document.getElementById('login-form').style.display = tab==='login'?'block':'none'
+  document.getElementById('register-form').style.display = tab==='register'?'block':'none'
+  document.getElementById('auth-err').style.display = 'none'
+}
+
+function login() {
+  const email = document.getElementById('l-email').value.trim()
+  const pwd = document.getElementById('l-pwd').value.trim()
+  const user = USERS.find(u => u.email===email && u.pwd===pwd && u.actif)
+  if(!user) { showErr('Email ou mot de passe incorrect.'); return }
+  currentUser = user
+  addLog('Connexion', `${user.nom} s'est connecté au système`)
+  initApp()
+}
+
+function register() {
+  const prenom = document.getElementById('r-prenom').value.trim()
+  const nom = document.getElementById('r-nom').value.trim()
+  const email = document.getElementById('r-email').value.trim()
+  const tel = document.getElementById('r-tel').value.trim()
+  const pwd = document.getElementById('r-pwd').value.trim()
+  const role = document.getElementById('r-role').value
+  if(!prenom||!nom||!email||!pwd) { showErr('Tous les champs sont requis.'); return }
+  if(USERS.find(u => u.email===email)) { showErr('Email déjà utilisé.'); return }
+  if(pwd.length<6) { showErr('Mot de passe trop court (min. 6 car.).'); return }
+  const newUser = {id:'u'+Date.now(), nom:`${prenom} ${nom}`, email, pwd, role, actif:true, tel}
+  USERS.push(newUser)
+  addLog('Inscription', `${newUser.nom} a créé un compte (${role})`)
+  toast('Compte créé ! Vous pouvez vous connecter.', 'success')
+  authTab('login')
+  document.getElementById('l-email').value = email
+}
+
+function showErr(msg) {
+  const e = document.getElementById('auth-err')
+  e.textContent = msg; e.style.display = 'block'
+}
+
+function logout() {
+  addLog('Déconnexion', `${currentUser.nom} s'est déconnecté`)
+  currentUser = null
+  if(barChart) barChart.destroy()
+  if(pieChart) pieChart.destroy()
+  if(annualChart) annualChart.destroy()
+  barChart=pieChart=annualChart=null
+  document.getElementById('app').style.display = 'none'
+  document.getElementById('auth-screen').style.display = 'flex'
+}
+
+// ═══════════════════════════════════════════════════
+// APP INIT
+// ═══════════════════════════════════════════════════
+function initApp() {
+  document.getElementById('auth-screen').style.display = 'none'
+  document.getElementById('app').style.display = 'block'
+
+  const rl = ROLE_LABELS[currentUser.role]
+  const initials = currentUser.nom.split(' ').map(p=>p[0]).join('').substring(0,2).toUpperCase()
+  document.getElementById('sbl-avatar').textContent = initials
+  document.getElementById('sbl-name').textContent = currentUser.nom
+  document.getElementById('sbl-role').textContent = rl
+  document.getElementById('role-badge').textContent = rl
+  document.getElementById('role-badge').className = `role-badge rb-${currentUser.role}`
+
+  if(currentUser.role === 'admin') {
+    document.getElementById('admin-nav-sec').style.display = 'block'
+    document.getElementById('nav-admin').style.display = 'flex'
+  }
+  if(currentUser.role === 'membre') {
+    document.getElementById('btn-add-membre').style.display = 'none'
+    document.getElementById('btn-add-tx').style.display = 'none'
+    document.getElementById('dash-quick-actions').style.display = 'none'
+  }
+
+  renderNotifs()
+  updateBadge()
+  goPage('dashboard')
+}
+
+// ═══════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════
+const PAGE_NAMES = {
+  dashboard:'Tableau de bord', membres:'Membres', finances:'Finances',
+  cotisations:'Cotisations', rapports:'Rapports', activite:"Journal d'activité", admin:'Administration'
+}
+
+function goPage(p) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'))
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'))
+  document.getElementById('page-'+p).classList.add('active')
+  document.getElementById('page-heading').textContent = PAGE_NAMES[p]
+  document.querySelectorAll('.nav-item').forEach(el => {
+    if(el.textContent.trim().includes(PAGE_NAMES[p]?.split(' ')[0]||'')) el.classList.add('active')
+  })
+  closeSidebar()
+  const renders = {
+    dashboard: renderDashboard, membres: renderMembres, finances: renderFinances,
+    cotisations: renderCotisations, rapports: renderRapports, activite: renderActivite, admin: renderAdmin
+  }
+  if(renders[p]) renders[p]()
+}
+
+// ═══════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════
+function getSolde() {
+  const e = transactions.filter(t=>t.type==='entree'&&t.statut==='valide').reduce((s,t)=>s+t.montant,0)
+  const s = transactions.filter(t=>t.type==='sortie'&&t.statut==='valide').reduce((s,t)=>s+t.montant,0)
+  return {entrees:e, sorties:s, solde:e-s}
+}
+
+function renderDashboard() {
+  const {entrees,sorties,solde} = getSolde()
+  const aJour = membres.filter(m=>m.statut_cotisation).length
+
+  document.getElementById('dash-stats').innerHTML = `
+    <div class="stat-card sc-blue"><div class="sc-label">Solde Total</div><div class="sc-value">${fmt(solde)}</div><div class="sc-sub">Trésorerie disponible</div></div>
+    <div class="stat-card sc-green"><div class="sc-label">Total Entrées</div><div class="sc-value">${fmt(entrees)}</div><div class="sc-sub" style="color:var(--accent2)">↑ Cumulé validé</div></div>
+    <div class="stat-card sc-red"><div class="sc-label">Total Sorties</div><div class="sc-value">${fmt(sorties)}</div><div class="sc-sub">Dépenses totales</div></div>
+    <div class="stat-card sc-amber"><div class="sc-label">Membres</div><div class="sc-value">${membres.length}</div><div class="sc-sub">${aJour} à jour · ${membres.length-aJour} en retard</div></div>
+  `
+
+  renderRecentTx()
+  renderDashAlerts()
+  renderBarChart()
+  renderPieChart()
+}
+
+function renderRecentTx() {
+  const last = [...transactions].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,8)
+  document.getElementById('recent-tx').innerHTML = last.length ? last.map(t => {
+    const m = membres.find(x=>x.id===t.member_id)
+    return `<div class="tx-row">
+      <div>
+        <div class="tx-desc">${t.description}</div>
+        <div class="tx-meta">${fmtDate(t.date)} · ${payBadgeEl(t.payment_method)}${m?' · '+m.prenom+' '+m.nom:''}</div>
+      </div>
+      <div class="tx-amount ${t.type}">${t.type==='entree'?'+':'-'}${fmt(t.montant)}</div>
+    </div>`
+  }).join('') : '<div class="empty-state">Aucune transaction</div>'
+}
+
+function renderDashAlerts() {
+  const nonAJour = membres.filter(m=>!m.statut_cotisation)
+  const enAttente = transactions.filter(t=>t.statut==='en_attente')
+  let html = ''
+  if(nonAJour.length) html += `<div class="alert-box ab-warn">⚠️ <div><strong>${nonAJour.length} membre(s) non à jour</strong> ce mois</div></div>`
+  nonAJour.slice(0,4).forEach(m => {
+    html += `<div class="alert-member"><div class="avatar-sm">${m.prenom[0]}${m.nom[0]}</div><span>${m.prenom} ${m.nom}</span><span class="badge b-red" style="margin-left:auto">En retard</span></div>`
+  })
+  if(enAttente.length) html += `<div class="alert-box ab-danger" style="margin-top:.75rem">🕐 <strong>${enAttente.length} transaction(s) en attente</strong> de validation</div>`
+  if(!nonAJour.length && !enAttente.length) html = '<div class="alert-box ab-success">✅ Aucune alerte. Tout est à jour !</div>'
+  document.getElementById('dash-alerts').innerHTML = html
+}
+
+function renderBarChart() {
+  const ctx = document.getElementById('bar-chart').getContext('2d')
+  if(barChart) barChart.destroy()
+  const yr = parseInt(document.getElementById('chart-yr')?.value || new Date().getFullYear())
+  const months = ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc']
+  const entrees = months.map((_,i) => transactions.filter(t=>t.type==='entree'&&t.statut==='valide'&&new Date(t.date).getMonth()===i&&new Date(t.date).getFullYear()===yr).reduce((s,t)=>s+t.montant,0))
+  const sorties = months.map((_,i) => transactions.filter(t=>t.type==='sortie'&&t.statut==='valide'&&new Date(t.date).getMonth()===i&&new Date(t.date).getFullYear()===yr).reduce((s,t)=>s+t.montant,0))
+  barChart = new Chart(ctx, {type:'bar',data:{labels:months,datasets:[
+    {label:'Entrées',data:entrees,backgroundColor:'rgba(39,167,107,0.75)',borderRadius:4},
+    {label:'Sorties',data:sorties,backgroundColor:'rgba(224,72,72,0.65)',borderRadius:4}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#9dbfad',font:{family:'DM Sans',size:11}}}},scales:{x:{ticks:{color:'#5a8a6e',font:{size:10}},grid:{display:false}},y:{ticks:{color:'#5a8a6e',font:{size:10},callback:v=>v>=1000?Math.round(v/1000)+'k':v},grid:{color:'rgba(255,255,255,0.04)'}}}}})
+}
+
+function renderPieChart() {
+  const ctx = document.getElementById('pie-chart').getContext('2d')
+  if(pieChart) pieChart.destroy()
+  const vals = ['especes','wave','orange_money'].map(m => transactions.filter(t=>t.type==='entree'&&t.statut==='valide'&&t.payment_method===m).reduce((s,t)=>s+t.montant,0))
+  pieChart = new Chart(ctx, {type:'doughnut',data:{labels:['Espèces','Wave','Orange Money'],datasets:[{data:vals,backgroundColor:['rgba(99,153,34,0.8)','rgba(45,143,212,0.75)','rgba(201,146,42,0.8)'],borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{labels:{color:'#9dbfad',font:{family:'DM Sans',size:11}}}}}})
+}
+
+function refreshBarChart() { renderBarChart() }
+
+// ═══════════════════════════════════════════════════
+// MEMBRES
+// ═══════════════════════════════════════════════════
+function renderMembres() { filterMembres() }
+
+function filterMembres() {
+  const q = document.getElementById('membre-q').value.toLowerCase()
+  const statut = document.getElementById('membre-statut').value
+  const filtered = membres.filter(m => {
+    const ok = `${m.prenom} ${m.nom} ${m.telephone}`.toLowerCase().includes(q)
+    const okS = !statut || (statut==='1'?m.statut_cotisation:!m.statut_cotisation)
+    return ok && okS
+  })
+  document.getElementById('nb-membres').textContent = `${filtered.length} / ${membres.length} membres`
+  const canEdit = currentUser.role !== 'membre'
+  document.getElementById('membres-tbody').innerHTML = filtered.map(m => `
+    <tr>
+      <td><div class="td-name">${m.prenom} ${m.nom}</div></td>
+      <td>${m.telephone||'—'}</td>
+      <td style="color:var(--text3)">${m.adresse||'—'}</td>
+      <td><span class="badge ${m.statut_cotisation?'b-green':'b-red'}">${m.statut_cotisation?'✓ À jour':'✗ Non à jour'}</span></td>
+      <td style="color:var(--text3)">${fmtDate(m.created_at)}</td>
+      <td>${canEdit?`<div style="display:flex;gap:.4rem">
+        <button class="btn btn-sec btn-sm" onclick="editMembre('${m.id}')">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="delMembre('${m.id}')">🗑️</button>
+      </div>`:'<span style="color:var(--text3);font-size:.75rem">—</span>'}</td>
+    </tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:2rem">Aucun membre trouvé</td></tr>'
+}
+
+function openMemberModal(id=null) {
+  document.getElementById('modal-membre-title').textContent = id?'Modifier le membre':'Ajouter un membre'
+  document.getElementById('m-id').value = id||''
+  const m = id ? membres.find(x=>x.id===id) : null
+  document.getElementById('m-prenom').value = m?.prenom||''
+  document.getElementById('m-nom').value = m?.nom||''
+  document.getElementById('m-tel').value = m?.telephone||''
+  document.getElementById('m-adr').value = m?.adresse||''
+  openModal('modal-membre')
+}
+
+function editMembre(id) { openMemberModal(id) }
+
+function saveMembre() {
+  const prenom = document.getElementById('m-prenom').value.trim()
+  const nom = document.getElementById('m-nom').value.trim()
+  if(!prenom||!nom) { toast('Prénom et nom requis.','error'); return }
+  const id = document.getElementById('m-id').value
+  if(id) {
+    const m = membres.find(x=>x.id===id)
+    m.prenom=prenom; m.nom=nom; m.telephone=document.getElementById('m-tel').value.trim(); m.adresse=document.getElementById('m-adr').value.trim()
+    addLog('Membre modifié', `${prenom} ${nom} mis à jour`)
+    toast('Membre mis à jour !','success')
+  } else {
+    membres.push({id:'m'+Date.now(),prenom,nom,telephone:document.getElementById('m-tel').value.trim(),adresse:document.getElementById('m-adr').value.trim(),statut_cotisation:false,created_at:new Date().toISOString()})
+    addLog('Membre ajouté', `${prenom} ${nom} ajouté au dahira`)
+    toast('Membre ajouté !','success')
+  }
+  closeModal('modal-membre')
+  filterMembres()
+  populateMemberSelect()
+}
+
+function delMembre(id) {
+  if(!confirm('Supprimer ce membre définitivement ?')) return
+  const m = membres.find(x=>x.id===id)
+  addLog('Membre supprimé', `${m.prenom} ${m.nom} supprimé`)
+  membres = membres.filter(x=>x.id!==id)
+  toast('Membre supprimé.','warn')
+  filterMembres()
+}
+
+function populateMemberSelect() {
+  const opts = '<option value="">— Aucun —</option>' + membres.map(m=>`<option value="${m.id}">${m.prenom} ${m.nom}</option>`).join('')
+  document.getElementById('tx-membre').innerHTML = opts
+  document.getElementById('mm-membre').innerHTML = opts
+}
+
+// ═══════════════════════════════════════════════════
+// FINANCES
+// ═══════════════════════════════════════════════════
+function renderFinances() { populateMemberSelect(); filterTx() }
+
+function tabFinance(type, el) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'))
+  el.classList.add('active')
+  txTypeFilter = type
+  filterTx()
+}
+
+function filterTx() {
+  const q = document.getElementById('finance-q').value.toLowerCase()
+  const methode = document.getElementById('f-methode').value
+  const statut = document.getElementById('f-statut-tx').value
+  const filtered = transactions.filter(t => {
+    const okType = txTypeFilter==='all'||t.type===txTypeFilter
+    const okQ = t.description.toLowerCase().includes(q)||(t.reference_transaction||'').toLowerCase().includes(q)
+    const okM = !methode||t.payment_method===methode
+    const okS = !statut||t.statut===statut
+    return okType&&okQ&&okM&&okS
+  }).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))
+
+  const canEdit = currentUser.role !== 'membre'
+  document.getElementById('finances-tbody').innerHTML = filtered.map(t => {
+    const m = membres.find(x=>x.id===t.member_id)
+    return `<tr>
+      <td style="color:var(--text3)">${fmtDate(t.date)}</td>
+      <td class="td-name">${t.description}</td>
+      <td>${CAT_LABELS[t.categorie]||t.categorie}</td>
+      <td><span class="badge ${t.type==='entree'?'b-green':'b-red'}">${t.type==='entree'?'↑ Entrée':'↓ Sortie'}</span></td>
+      <td style="font-weight:600;color:${t.type==='entree'?'var(--accent2)':'var(--danger)'}">${t.type==='entree'?'+':'-'}${fmt(t.montant)}</td>
+      <td>${payBadgeEl(t.payment_method)}</td>
+      <td style="color:var(--text3);font-size:.77rem;font-family:monospace">${t.reference_transaction||'—'}</td>
+      <td><span class="badge ${t.statut==='valide'?'b-green':'b-amber'}">${t.statut==='valide'?'Validé':'En attente'}</span></td>
+      <td style="color:var(--text3)">${m?m.prenom+' '+m.nom:'—'}</td>
+      <td>${canEdit?`<div style="display:flex;gap:.35rem">
+        <button class="btn btn-sec btn-sm" onclick="editTx('${t.id}')">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="delTx('${t.id}')">🗑️</button>
+      </div>`:'—'}</td>
+    </tr>`
+  }).join('') || '<tr><td colspan="10" style="text-align:center;color:var(--text3);padding:2rem">Aucune transaction trouvée</td></tr>'
+}
+
+function openTxModal(id=null) {
+  populateMemberSelect()
+  document.getElementById('modal-tx-title').textContent = id?'Modifier la transaction':'Nouvelle transaction'
+  document.getElementById('tx-id').value = id||''
+  if(id) {
+    const t = transactions.find(x=>x.id===id)
+    document.getElementById('tx-type').value=t.type
+    document.getElementById('tx-cat').value=t.categorie
+    document.getElementById('tx-montant').value=t.montant
+    document.getElementById('tx-desc').value=t.description
+    document.getElementById('tx-date').value=t.date
+    document.getElementById('tx-methode').value=t.payment_method
+    document.getElementById('tx-ref').value=t.reference_transaction||''
+    document.getElementById('tx-statut').value=t.statut
+    document.getElementById('tx-membre').value=t.member_id||''
+  } else {
+    document.getElementById('tx-type').value='entree'
+    document.getElementById('tx-cat').value='cotisation'
+    document.getElementById('tx-montant').value=''
+    document.getElementById('tx-desc').value=''
+    document.getElementById('tx-date').value=new Date().toISOString().split('T')[0]
+    document.getElementById('tx-methode').value='especes'
+    document.getElementById('tx-ref').value=''
+    document.getElementById('tx-statut').value='valide'
+    document.getElementById('tx-membre').value=''
+  }
+  openModal('modal-tx')
+}
+
+function editTx(id) { openTxModal(id) }
+
+function saveTx() {
+  const montant = parseFloat(document.getElementById('tx-montant').value)
+  const desc = document.getElementById('tx-desc').value.trim()
+  if(!montant||montant<=0||!desc) { toast('Montant et description requis.','error'); return }
+  const data = {
+    type:document.getElementById('tx-type').value,
+    categorie:document.getElementById('tx-cat').value,
+    montant, description:desc,
+    date:document.getElementById('tx-date').value,
+    payment_method:document.getElementById('tx-methode').value,
+    reference_transaction:document.getElementById('tx-ref').value.trim(),
+    statut:document.getElementById('tx-statut').value,
+    member_id:document.getElementById('tx-membre').value||null
+  }
+  const id = document.getElementById('tx-id').value
+  if(id) {
+    const idx = transactions.findIndex(x=>x.id===id)
+    transactions[idx] = {...transactions[idx],...data}
+    addLog('Transaction modifiée', `${desc} — ${fmt(montant)}`)
+    toast('Transaction mise à jour !','success')
+  } else {
+    const tx = {...data, id:'t'+Date.now(), created_at:new Date().toISOString()}
+    transactions.push(tx)
+    // Mettre à jour statut cotisation si besoin
+    if(data.categorie==='cotisation'&&data.statut==='valide'&&data.member_id) {
+      const m = membres.find(x=>x.id===data.member_id)
+      if(m) { m.statut_cotisation=true }
+    }
+    addLog('Transaction ajoutée', `${desc} — ${fmt(montant)} (${PAY_LABELS[data.payment_method]})`)
+    simulateRealtimeEvent(tx)
+  }
+  closeModal('modal-tx')
+  filterTx()
+}
+
+function delTx(id) {
+  if(!confirm('Supprimer cette transaction ?')) return
+  const t = transactions.find(x=>x.id===id)
+  addLog('Transaction supprimée', `${t.description} — ${fmt(t.montant)}`)
+  transactions = transactions.filter(x=>x.id!==id)
+  toast('Transaction supprimée.','warn')
+  filterTx()
+}
+
+function updateCategories() {
+  const type = document.getElementById('tx-type').value
+  const catEl = document.getElementById('tx-cat')
+  catEl.innerHTML = type === 'entree'
+    ? '<option value="cotisation">Cotisation</option><option value="don">Don</option><option value="autre_revenu">Autre revenu</option><option value="autre">Autre</option>'
+    : '<option value="depense">Dépense</option><option value="autre">Autre</option>'
+}
+
+// ═══════════════════════════════════════════════════
+// COTISATIONS
+// ═══════════════════════════════════════════════════
+function renderCotisations() {
+  const aJour = membres.filter(m=>m.statut_cotisation).length
+  const total = cotisations.reduce((s,c)=>s+c.montant,0)
+  document.getElementById('c-a-jour').textContent = aJour
+  document.getElementById('c-non-a-jour').textContent = membres.length - aJour
+  document.getElementById('c-total').textContent = fmt(total)
+
+  document.getElementById('cot-tbody').innerHTML = membres.map(m => {
+    const mCots = cotisations.filter(c=>c.member_id===m.id)
+    const totalM = mCots.reduce((s,c)=>s+c.montant,0)
+    const last = mCots.sort((a,b)=>new Date(b.date)-new Date(a.date))[0]
+    return `<tr>
+      <td class="td-name">${m.prenom} ${m.nom}</td>
+      <td>${mCots.length} paiement(s)</td>
+      <td style="color:var(--accent2);font-weight:600">${fmt(totalM)}</td>
+      <td style="color:var(--text3)">${last?fmtDate(last.date):'Jamais'}</td>
+      <td><span class="badge ${m.statut_cotisation?'b-green':'b-red'}">${m.statut_cotisation?'✓ À jour':'✗ Non à jour'}</span></td>
+    </tr>`
+  }).join('')
+}
+
+function sendRappels() {
+  const nonAJour = membres.filter(m=>!m.statut_cotisation)
+  addLog('Rappels envoyés', `${nonAJour.length} rappels de cotisation envoyés`)
+  toast(`${nonAJour.length} rappel(s) envoyé(s) avec succès.`,'success')
+}
+
+// ═══════════════════════════════════════════════════
+// RAPPORTS
+// ═══════════════════════════════════════════════════
+function renderRapports() {
+  const totE = transactions.filter(t=>t.type==='entree'&&t.statut==='valide').reduce((s,t)=>s+t.montant,0)
+  const byMethod = ['especes','wave','orange_money'].map(m => ({
+    label: PAY_LABELS[m], key:m,
+    sum: transactions.filter(t=>t.type==='entree'&&t.statut==='valide'&&t.payment_method===m).reduce((s,t)=>s+t.montant,0)
+  }))
+  const maxM = Math.max(...byMethod.map(m=>m.sum),1)
+  const colors = {especes:'var(--accent)',wave:'var(--info)',orange_money:'var(--gold2)'}
+
+  document.getElementById('stats-methode').innerHTML = byMethod.map(m=>`
+    <div style="margin-bottom:1.1rem">
+      <div style="display:flex;justify-content:space-between;font-size:.83rem;margin-bottom:.3rem">
+        <span style="color:var(--text)">${m.label}</span>
+        <span style="color:var(--text2)">${fmt(m.sum)}</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width:${Math.round(m.sum/maxM*100)}%;background:${colors[m.key]}"></div>
+      </div>
+    </div>`).join('')
+
+  renderAnnualChart()
+}
+
+function renderAnnualChart() {
+  const ctx = document.getElementById('annual-chart').getContext('2d')
+  if(annualChart) annualChart.destroy()
+  const months = ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc']
+  const yr = new Date().getFullYear()
+  const entrees = months.map((_,i) => transactions.filter(t=>t.type==='entree'&&t.statut==='valide'&&new Date(t.date).getMonth()===i&&new Date(t.date).getFullYear()===yr).reduce((s,t)=>s+t.montant,0))
+  const sorties = months.map((_,i) => transactions.filter(t=>t.type==='sortie'&&t.statut==='valide'&&new Date(t.date).getMonth()===i&&new Date(t.date).getFullYear()===yr).reduce((s,t)=>s+t.montant,0))
+  annualChart = new Chart(ctx,{type:'line',data:{labels:months,datasets:[
+    {label:'Entrées',data:entrees,borderColor:'rgba(39,167,107,0.9)',backgroundColor:'rgba(39,167,107,0.08)',fill:true,tension:0.4,pointRadius:4,pointBackgroundColor:'rgba(39,167,107,0.9)'},
+    {label:'Sorties',data:sorties,borderColor:'rgba(224,72,72,0.8)',backgroundColor:'rgba(224,72,72,0.06)',fill:true,tension:0.4,pointRadius:4,pointBackgroundColor:'rgba(224,72,72,0.8)'}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#9dbfad',font:{family:'DM Sans',size:11}}}},scales:{x:{ticks:{color:'#5a8a6e',font:{size:10}},grid:{display:false}},y:{ticks:{color:'#5a8a6e',font:{size:10},callback:v=>v>=1000?Math.round(v/1000)+'k':v},grid:{color:'rgba(255,255,255,0.04)'}}}}})
+}
+
+function exportPDF() {
+  const type = document.getElementById('rpt-type').value
+  const periode = document.getElementById('rpt-periode').value
+  addLog('Rapport généré', `Rapport ${type} — ${periode} exporté en PDF`)
+  const {entrees,sorties,solde} = getSolde()
+  const win = window.open('','_blank')
+  win.document.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Rapport — Dahira Finance</title>
+  <style>body{font-family:Georgia,serif;padding:40px;color:#1a1a1a;max-width:800px;margin:0 auto}h1{color:#1a3a2a;border-bottom:3px solid #27a76b;padding-bottom:10px}h2{color:#1a3a2a;margin-top:30px;font-size:1.1em}table{width:100%;border-collapse:collapse;margin-top:15px;font-size:0.9em}th{background:#1a3a2a;color:#fff;padding:10px 12px;text-align:left}td{padding:9px 12px;border-bottom:1px solid #eee}.total{background:#f0f7f3;font-weight:bold}.entree{color:#1d9e75;font-weight:600}.sortie{color:#c0392b;font-weight:600}.meta{color:#666;font-size:0.85em;margin-bottom:25px}.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:20px 0}.summary-card{border:1px solid #ddd;border-radius:8px;padding:15px;text-align:center}.summary-label{font-size:0.8em;color:#666;margin-bottom:5px}.summary-value{font-size:1.3em;font-weight:bold}</style></head>
+  <body><h1>🕌 Dahira Finance — Rapport Financier</h1>
+  <div class="meta">Généré le ${new Date().toLocaleDateString('fr-FR',{weekday:'long',year:'numeric',month:'long',day:'numeric'})} · Type : ${type} · Période : ${periode}</div>
+  <h2>Résumé financier</h2>
+  <div class="summary-grid">
+    <div class="summary-card"><div class="summary-label">Total Entrées</div><div class="summary-value entree">${fmt(entrees)}</div></div>
+    <div class="summary-card"><div class="summary-label">Total Sorties</div><div class="summary-value sortie">${fmt(sorties)}</div></div>
+    <div class="summary-card"><div class="summary-label">Solde Net</div><div class="summary-value">${fmt(solde)}</div></div>
+  </div>
+  <h2>Transactions (${transactions.length})</h2>
+  <table><thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Montant</th><th>Méthode</th><th>Statut</th></tr></thead>
+  <tbody>${transactions.map(t=>`<tr><td>${fmtDate(t.date)}</td><td>${t.description}</td><td class="${t.type}">${t.type==='entree'?'Entrée':'Sortie'}</td><td class="${t.type}">${t.type==='entree'?'+':'-'}${fmt(t.montant)}</td><td>${PAY_LABELS[t.payment_method]}</td><td>${t.statut}</td></tr>`).join('')}</tbody></table>
+  <h2>Membres (${membres.length})</h2>
+  <table><thead><tr><th>Nom complet</th><th>Téléphone</th><th>Adresse</th><th>Statut cotisation</th></tr></thead>
+  <tbody>${membres.map(m=>`<tr><td>${m.prenom} ${m.nom}</td><td>${m.telephone||'—'}</td><td>${m.adresse||'—'}</td><td>${m.statut_cotisation?'✓ À jour':'✗ Non à jour'}</td></tr>`).join('')}</tbody></table>
+  </body></html>`)
+  win.document.close(); win.print()
+  toast('Rapport PDF généré !','success')
+}
+
+function exportCSV() {
+  const rows = [['Date','Description','Type','Catégorie','Montant','Méthode','Référence','Statut','Membre']]
+  transactions.forEach(t => {
+    const m = membres.find(x=>x.id===t.member_id)
+    rows.push([t.date,t.description,t.type,t.categorie,t.montant,t.payment_method,t.reference_transaction||'',t.statut,m?`${m.prenom} ${m.nom}`:''])
+  })
+  const csv = rows.map(r=>r.join(';')).join('\n')
+  const blob = new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'})
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob)
+  a.download=`dahira_finance_${new Date().toISOString().split('T')[0]}.csv`; a.click()
+  addLog('Export CSV', 'Export des transactions en CSV')
+  toast('Fichier CSV téléchargé !','success')
+}
+
+// ═══════════════════════════════════════════════════
+// ACTIVITE
+// ═══════════════════════════════════════════════════
+function renderActivite() {
+  document.getElementById('log-count').textContent = `${logs.length} événement(s)`
+  document.getElementById('log-list').innerHTML = [...logs].reverse().map(l=>`
+    <div class="log-item">
+      <div class="log-dot" style="background:${l.color||'var(--text3)'}"></div>
+      <div style="flex:1">
+        <div class="log-action">${l.action}</div>
+        <div class="log-detail">${l.detail}</div>
+        <div class="log-meta">Par ${l.user_nom} · ${fmtDateTime(l.date)}</div>
+      </div>
+    </div>`).join('') || '<div class="empty-state">Aucune activité</div>'
+}
+
+// ═══════════════════════════════════════════════════
+// ADMIN
+// ═══════════════════════════════════════════════════
+function renderAdmin() {
+  document.getElementById('admin-tbody').innerHTML = USERS.map(u=>`
+    <tr>
+      <td class="td-name">${u.nom}</td>
+      <td style="color:var(--text2)">${u.email}</td>
+      <td><span class="badge ${u.role==='admin'?'b-green':u.role==='tresorier'?'b-amber':'b-gray'}">${ROLE_LABELS[u.role]}</span></td>
+      <td><span class="badge ${u.actif?'b-green':'b-red'}">${u.actif?'Actif':'Inactif'}</span></td>
+      <td><button class="btn btn-sm ${u.actif?'btn-danger':'btn-sec'}" onclick="toggleUser('${u.id}')" ${u.id===currentUser.id?'disabled':''}>
+        ${u.actif?'Désactiver':'Activer'}
+      </button></td>
+    </tr>`).join('')
+}
+
+function toggleUser(id) {
+  const u = USERS.find(x=>x.id===id)
+  if(u.id===currentUser.id) { toast('Impossible de vous désactiver.','error'); return }
+  u.actif = !u.actif
+  addLog('Statut utilisateur', `${u.nom} ${u.actif?'activé':'désactivé'}`)
+  toast(`${u.nom} ${u.actif?'activé':'désactivé'}.`,u.actif?'success':'warn')
+  renderAdmin()
+}
+
+// ═══════════════════════════════════════════════════
+// MOBILE MONEY
+// ═══════════════════════════════════════════════════
+function openMobileMoney(methode) {
+  mmMethode = methode
+  populateMemberSelect()
+  const labels = {wave:'🌊 Paiement Wave', orange_money:'🟠 Orange Money'}
+  const icons = {wave:'🌊', orange_money:'🟠'}
+  document.getElementById('mm-icon').textContent = icons[methode]
+  document.getElementById('mm-title').textContent = labels[methode]
+  document.getElementById('mm-montant').value = ''
+  document.getElementById('mm-tel').value = ''
+  document.getElementById('mm-membre').value = ''
+  document.getElementById('mm-desc').value = ''
+  resetMM()
+  openModal('modal-mm')
+}
+
+function resetMM() {
+  document.getElementById('mm-step1').style.display='block'
+  document.getElementById('mm-step2').style.display='none'
+  document.getElementById('mm-step3').style.display='none'
+}
+
+async function processMM() {
+  const montant = parseFloat(document.getElementById('mm-montant').value)
+  const tel = document.getElementById('mm-tel').value.trim()
+  if(!montant||montant<100) { toast('Montant minimum : 100 FCFA','error'); return }
+  if(!tel) { toast('Numéro de téléphone requis.','error'); return }
+
+  const memberId = document.getElementById('mm-membre').value||null
+  const desc = document.getElementById('mm-desc').value.trim()||`Paiement ${mmMethode==='wave'?'Wave':'Orange Money'} — ${tel}`
+
+  // Étape 2 : traitement
+  document.getElementById('mm-step1').style.display='none'
+  document.getElementById('mm-step2').style.display='block'
+
+  const steps = [
+    'Connexion à l\'opérateur mobile…',
+    'Vérification du numéro de téléphone…',
+    'Confirmation du paiement…',
+    'Enregistrement de la transaction…'
+  ]
+  const statusEl = document.getElementById('mm-status-text')
+  for(const step of steps) {
+    statusEl.textContent = step
+    await sleep(400 + Math.random()*300)
+  }
+
+  // Succès (simulation 90%)
+  const success = Math.random() > 0.1
+  if(!success) {
+    document.getElementById('mm-step2').style.display='none'
+    document.getElementById('mm-step1').style.display='block'
+    toast('Paiement refusé par l\'opérateur. Veuillez réessayer.','error')
+    return
+  }
+
+  // Générer référence
+  const prefix = mmMethode==='wave'?'WAV':'OM'
+  const ref = `${prefix}-${Date.now().toString().slice(-8)}-${Math.random().toString(36).substr(2,4).toUpperCase()}`
+
+  // Créer transaction
+  const tx = {
+    id:'t'+Date.now(), type:'entree', categorie:'cotisation',
+    montant, description:desc,
+    date:new Date().toISOString().split('T')[0],
+    payment_method:mmMethode, reference_transaction:ref,
+    statut:'valide', member_id:memberId,
+    created_at:new Date().toISOString()
+  }
+  transactions.push(tx)
+
+  // Mettre à jour cotisation
+  if(memberId) {
+    const m = membres.find(x=>x.id===memberId)
+    if(m) m.statut_cotisation=true
+    const now=new Date()
+    cotisations.push({id:'c'+Date.now(),member_id:memberId,montant,mois:now.getMonth()+1,annee:now.getFullYear(),date:now.toISOString().split('T')[0]})
+  }
+
+  addLog('Paiement mobile money', `${fmt(montant)} via ${mmMethode==='wave'?'Wave':'Orange Money'} — Réf: ${ref}`)
+
+  // Étape 3 : succès
+  document.getElementById('mm-step2').style.display='none'
+  document.getElementById('mm-step3').style.display='block'
+  document.getElementById('mm-ref-display').textContent='Référence : '+ref
+
+  simulateRealtimeEvent(tx)
+}
+
+const sleep = (ms) => new Promise(r=>setTimeout(r,ms))
+
+// ═══════════════════════════════════════════════════
+// NOTIFICATIONS
+// ═══════════════════════════════════════════════════
+function toggleNotif() {
+  document.getElementById('notif-panel').classList.toggle('open')
+}
+
+function renderNotifs() {
+  document.getElementById('notif-list').innerHTML = notifs.map(n=>`
+    <div class="notif-item ${n.lu?'':'unread'}" onclick="readNotif('${n.id}')">
+      <div class="ni-ttl">${n.titre}</div>
+      <div class="ni-body">${n.corps}</div>
+      <div class="ni-time">${n.time}</div>
+    </div>`).join('') || '<div style="text-align:center;color:var(--text3);padding:2rem;font-size:.85rem">Aucune notification</div>'
+}
+
+function readNotif(id) {
+  const n = notifs.find(x=>x.id===id)
+  if(n) n.lu=true
+  renderNotifs(); updateBadge()
+}
+
+function markAllRead() {
+  notifs.forEach(n=>n.lu=true)
+  renderNotifs(); updateBadge()
+}
+
+function updateBadge() {
+  const unread = notifs.some(n=>!n.lu)
+  document.getElementById('notif-badge').style.display = unread?'block':'none'
+}
+
+// ═══════════════════════════════════════════════════
+// LOGS
+// ═══════════════════════════════════════════════════
+function addLog(action, detail, color) {
+  const c = action.toLowerCase().includes('ajout')||action.toLowerCase().includes('inscr')?LOG_COLORS.ajout
+    :action.toLowerCase().includes('modif')?LOG_COLORS.modif
+    :action.toLowerCase().includes('suppri')?LOG_COLORS.suppression
+    :action.toLowerCase().includes('connexi')?LOG_COLORS.connexion
+    :action.toLowerCase().includes('paiement')||action.toLowerCase().includes('mobile')?LOG_COLORS.paiement
+    :LOG_COLORS.rapport
+  logs.push({id:'l'+Date.now(),user_nom:currentUser?.nom||'Système',action,detail,date:new Date().toISOString(),color:c})
+}
+
+// ═══════════════════════════════════════════════════
+// MODALS
+// ═══════════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open') }
+function closeModal(id) { document.getElementById(id).classList.remove('open') }
+
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', function(e) { if(e.target===this) closeModal(this.id) })
+})
+document.addEventListener('keydown', e => {
+  if(e.key==='Escape') {
+    document.querySelectorAll('.modal-overlay.open').forEach(m=>m.classList.remove('open'))
+    document.getElementById('notif-panel').classList.remove('open')
+    closeSidebar()
+  }
+})
+
+// ═══════════════════════════════════════════════════
+// SIDEBAR
+// ═══════════════════════════════════════════════════
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open')
+  document.getElementById('sidebar-overlay').classList.add('open')
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open')
+  document.getElementById('sidebar-overlay').classList.remove('open')
+}
+
+// ═══════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════
+function fmt(n) { return new Intl.NumberFormat('fr-FR').format(Math.round(n||0))+' FCFA' }
+function fmtDate(d) { return new Date(d).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'}) }
+function fmtDateTime(d) { return new Date(d).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}) }
+
+function payBadgeEl(m) {
+  const cls = {especes:'pb-cash',wave:'pb-wave',orange_money:'pb-orange'}
+  return `<span class="pay-badge ${cls[m]}">${PAY_LABELS[m]}</span>`
+}
+
+function toast(msg, type='success') {
+  const icons = {success:'✅',error:'❌',warn:'⚠️',info:'ℹ️'}
+  const el = document.createElement('div')
+  el.className = `toast ${type}`
+  el.innerHTML = `<span style="font-size:15px">${icons[type]||'ℹ️'}</span><span>${msg}</span>`
+  document.getElementById('toasts').appendChild(el)
+  setTimeout(() => el.style.opacity='0', 3200)
+  setTimeout(() => el.remove(), 3500)
+}
+</script>
+</body>
+</html>
